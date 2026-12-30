@@ -45,13 +45,15 @@ HELP = [("座標", "原點在本壘板尖端，x 向右（捕手視角）、y �
 
 class App:
     def __init__(self, root):
-        self.root, self.scale = root, root.winfo_fpixels("1i") / 96
+        self.root, self.scale = root, root.winfo_fpixels("1i") / 96 if WIN else 1.0
         root.title("以兩部攝影機重建棒球三維軌跡與進壘點（Python 版）")
         sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
         w, h = min(self.px(1440), sw - 30), min(self.px(860), sh - self.px(80))
         root.geometry(f"{w}x{h}+{(sw - w) // 2}+{max((sh - h) // 2 - self.px(30), 0)}")
         root.minsize(min(self.px(1180), w), min(self.px(700), h))
         root.configure(bg=BG)
+        if not WIN:                                 # 雲端桌面的大小會跟著瀏覽器改，啟動後直接最大化
+            root.after(1500, lambda: root.attributes("-zoomed", True))
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.entry, self.r, self.p, self.saved, self.page = {}, None, defaults(), [None, None], 0
         self.playing, self.stop, self.jobs, self.fresh, self.busy = None, threading.Event(), queue.Queue(), set(), False
