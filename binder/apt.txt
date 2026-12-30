@@ -1,0 +1,14 @@
+dbus-x11
+xfce4
+xfce4-panel
+xfce4-session
+xfce4-settings
+xorg
+xubuntu-icon-theme
+tigervnc-standalone-server
+fonts-noto-cjk
+python3-tk
+python3-numpy
+python3-matplotlib
+wine
+wine64

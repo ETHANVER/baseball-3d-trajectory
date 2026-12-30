@@ -1,0 +1,42 @@
+#!/bin/bash
+set -e
+REPO="$(pwd)"
+mkdir -p ~/Desktop ~/.config/autostart
+
+cat > ~/run-python.sh <<EOF
+#!/bin/bash
+cd "$REPO/python" && OMP_NUM_THREADS=1 /usr/bin/python3 app.py > ~/python.log 2>&1
+EOF
+cat > ~/run-cpp.sh <<EOF
+#!/bin/bash
+cd "$REPO/cpp" && WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine PitchTrack.exe > ~/cpp.log 2>&1
+EOF
+chmod +x ~/run-python.sh ~/run-cpp.sh
+
+for app in python cpp; do
+  name="Python"; [ "$app" = cpp ] && name="C++"
+  cat > ~/Desktop/$app.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=$name
+Exec=$HOME/run-$app.sh
+Icon=applications-science
+Terminal=false
+EOF
+  chmod +x ~/Desktop/$app.desktop
+  cp ~/Desktop/$app.desktop ~/.config/autostart/
+done
+
+export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
+wineboot -i || true
+cat > /tmp/fonts.reg <<'EOF'
+REGEDIT4
+
+[HKEY_CURRENT_USER\Software\Wine\Fonts\Replacements]
+"Microsoft JhengHei UI"="Noto Sans CJK TC"
+"Microsoft JhengHei"="Noto Sans CJK TC"
+"Bahnschrift"="Noto Sans CJK TC"
+"Bahnschrift SemiBold"="Noto Sans CJK TC"
+EOF
+wine regedit /tmp/fonts.reg || true
+wineserver -w || true
