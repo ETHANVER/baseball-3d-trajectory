@@ -2,6 +2,7 @@
 import ctypes
 import math
 import queue
+import sys
 import threading
 import time
 import tkinter as tk
@@ -19,11 +20,12 @@ TEXT, SUB = "#EEF2EC", "#A6B3AC"
 BALL, CAM = "#FF6A55", ("#29A6FF", "#70E7FF")       # 求得的球路與球；攝影機一、二
 YES, NO = "#F5C83B", "#7BDCA6"                      # 好球、壞球
 MARK, NTH = ("o", "s"), "一二"
-ZH, NUM = "Microsoft JhengHei UI", "Bahnschrift"
+WIN = sys.platform == "win32"
+ZH, NUM = ("Microsoft JhengHei UI", "Bahnschrift") if WIN else ("Noto Sans CJK TC", "Noto Sans CJK TC")
 FPS = (30, 60, 120, 240, 480)
 OWN, CAMS = "自訂", [f"論文攝影機 {k}" for k in (1, 2, 3, 4)]
 matplotlib.rcParams.update({
-    "font.family": ["Bahnschrift", "Microsoft JhengHei", "DejaVu Sans"], "font.size": 9, "axes.unicode_minus": False,
+    "font.family": ["Bahnschrift", "Microsoft JhengHei", "Noto Sans CJK JP", "DejaVu Sans"], "font.size": 9, "axes.unicode_minus": False,
     "figure.facecolor": BG, "axes.facecolor": BG, "axes.edgecolor": LINE, "axes.spines.top": False, "axes.spines.right": False,
     "text.color": TEXT, "axes.labelcolor": SUB, "xtick.color": SUB, "ytick.color": SUB, "axes.titlesize": 10.5, "axes.titlecolor": TEXT,
     "axes.titlelocation": "left", "legend.fontsize": 8.5, "legend.facecolor": PANEL, "legend.edgecolor": LINE, "legend.fancybox": False})
@@ -699,7 +701,7 @@ class App:
         for i, (n, w) in enumerate((("進壘球速 km/h", 10), ("進壘 x、z cm", 13), ("標準差 x、z cm", 13), ("時間差 ms", 12), ("條件數", 8), ("迭代", 6), ("影像點", 7), ("計算時間 ms", 9))):
             g.columnconfigure(i, weight=w, uniform="v")
             self.label(g, n).grid(row=0, column=i, sticky="w")
-            q = self.label(g, "", 20, TEXT, name=NUM)
+            q = self.label(g, "", 20 if WIN else 15, TEXT, name=NUM)
             q.grid(row=1, column=i, sticky="w")
             self.vals.append(q)
 
